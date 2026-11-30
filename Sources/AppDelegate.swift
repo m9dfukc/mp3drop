@@ -65,7 +65,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, NSWind
 
         case .finished(let outputs, let errors):
             if !outputs.isEmpty { lastOutputs = outputs }
-            fieldView.mode = outputs.isEmpty ? .idle : .done(outputs)
+            // The result shows briefly (draggable), then fades back to idle; the menu keeps a link to it.
+            if outputs.isEmpty { fieldView.mode = .idle } else { fieldView.showResult(outputs) }
             setStatusIcon(outputs.isEmpty ? "waveform" : "checkmark.circle")
 
             let work = DispatchWorkItem { [weak self] in
@@ -74,11 +75,6 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, NSWind
             }
             resetWork = work
             DispatchQueue.main.asyncAfter(deadline: .now() + 4, execute: work)
-            // The finished result stays draggable for 10 minutes, then the field goes back to idle.
-            DispatchQueue.main.asyncAfter(deadline: .now() + 600) { [weak self] in
-                guard let self, case .done(let shown) = self.fieldView.mode, shown == outputs else { return }
-                self.fieldView.mode = .idle
-            }
             if !errors.isEmpty { showErrors(errors) }
         }
     }

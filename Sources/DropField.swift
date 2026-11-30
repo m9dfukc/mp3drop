@@ -47,20 +47,63 @@ final class DropFieldView: NSView, NSDraggingSource {
         case done([URL])
     }
 
-    var mode: Mode = .idle { didSet { needsDisplay = true } }
+    var mode: Mode = .idle {
+        didSet {
+            if case .done = mode {} else { fadeWork?.cancel(); fadePending = false }
+            needsDisplay = true
+        }
+    }
     var onDrop: (([URL], Zone) -> Void)?
     var onOpenPanel: (() -> Void)?
     var menuProvider: (() -> NSMenu)?
 
+    /// How long a finished result stays in the field before fading back to idle.
+    static let resultLifetime: TimeInterval = 45
+
     private var hoverZone: Zone? { didSet { needsDisplay = true } }
     private var mouseDownPoint: NSPoint?
     private var draggedOut = false
+    private var mouseInside = false
+    private var fadeWork: DispatchWorkItem?
+    private var fadePending = false
 
     override init(frame: NSRect) {
         super.init(frame: frame)
+        wantsLayer = true
         registerForDraggedTypes([.fileURL])
+        addTrackingArea(NSTrackingArea(rect: .zero, options: [.mouseEnteredAndExited, .activeAlways, .inVisibleRect],
+                                       owner: self, userInfo: nil))
     }
     required init?(coder: NSCoder) { fatalError() }
+
+    // MARK: Finished result: show, then fade out (held while the mouse is over the field)
+
+    func showResult(_ urls: [URL]) {
+        mode = .done(urls)
+        fadeWork?.cancel()
+        let work = DispatchWorkItem { [weak self] in self?.fadeToIdleIfPossible() }
+        fadeWork = work
+        DispatchQueue.main.asyncAfter(deadline: .now() + DropFieldView.resultLifetime, execute: work)
+    }
+
+    private func fadeToIdleIfPossible() {
+        guard case .done = mode else { return }
+        if mouseInside || mouseDownPoint != nil { fadePending = true; return }
+        let fade = CATransition()
+        fade.type = .fade
+        fade.duration = 0.6
+        layer?.add(fade, forKey: "fade")
+        mode = .idle
+    }
+
+    override func mouseEntered(with event: NSEvent) { mouseInside = true }
+
+    override func mouseExited(with event: NSEvent) {
+        mouseInside = false
+        guard fadePending else { return }
+        fadePending = false
+        DispatchQueue.main.asyncAfter(deadline: .now() + 1.5) { [weak self] in self?.fadeToIdleIfPossible() }
+    }
 
     // MARK: Drag in
 

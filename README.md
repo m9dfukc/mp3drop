@@ -5,7 +5,7 @@ A tiny macOS app that turns WAV, AIFF, FLAC, ALAC/M4A, CAF (and MP3) into MP3s. 
 - **Desktop drop field.** The field sits above your desktop icons and below all windows, on every Space. You can drag it anywhere.
 - **Two quality zones.** While you drag files over the field it splits into two halves: **top = high quality** (default VBR V0, ~245 kbps) and **bottom = small** (default VBR V6, ~115 kbps), which suits forums with upload limits.
 - **Fit under X MB.** This preset picks the highest bitrate that keeps the file under 1, 2, 4 or 8 MB, or a size you enter.
-- **Drag the result straight out.** When conversion finishes, the field shows the MP3. You can drag it into a browser upload field, or click it to reveal the file in Finder.
+- **Drag the result straight out.** When conversion finishes, the field shows the MP3 for about 45 seconds (longer while your mouse is over it). You can drag it into a browser upload field, or click it to reveal the file in Finder. After that the field fades back to idle; the menu keeps a link to the last result.
 - **Menu bar icon.** It holds the few settings, and you can also drop files onto it (⌥ while dropping = small preset).
 - **Self-contained and tiny.** The app is about 0.8 MB. LAME is statically linked, so there are no runtime dependencies and nothing to install.
 
@@ -34,7 +34,7 @@ Requires macOS 13 or later on Apple Silicon (arm64).
 | Drop on the app icon in Finder / *Open With* (hold ⌥ for small) | same |
 | Drag the field | move it |
 | Double-click the field | file picker |
-| After conversion: drag from the field | drag the MP3(s) anywhere, e.g. a browser upload |
+| After conversion (~45 s): drag from the field | drag the MP3(s) anywhere, e.g. a browser upload |
 | After conversion: click the field | reveal in Finder |
 | Right-click the field or click the menu bar icon | settings |
 
