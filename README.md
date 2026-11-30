@@ -1,0 +1,76 @@
+# MP3Drop
+
+A tiny macOS app that turns WAV, AIFF, FLAC, ALAC/M4A, CAF (and MP3) into MP3s. You drop files onto a small field that sits on your desktop, and you get MP3s back.
+
+- **Desktop drop field.** The field sits above your desktop icons and below all windows, on every Space. You can drag it anywhere.
+- **Two quality zones.** While you drag files over the field it splits into two halves: **top = high quality** (default VBR V0, ~245 kbps) and **bottom = small** (default VBR V6, ~115 kbps), which suits forums with upload limits.
+- **Fit under X MB.** This preset picks the highest bitrate that keeps the file under 1, 2, 4 or 8 MB, or a size you enter.
+- **Drag the result straight out.** When conversion finishes, the field shows the MP3. You can drag it into a browser upload field, or click it to reveal the file in Finder.
+- **Menu bar icon.** It holds the few settings, and you can also drop files onto it (⌥ while dropping = small preset).
+- **Self-contained and tiny.** The app is about 0.8 MB. LAME is statically linked, so there are no runtime dependencies and nothing to install.
+
+Output goes to **Downloads** by default. You can switch to Desktop, next to the original, or any folder you choose. Existing files are never overwritten: `song.mp3`, `song 2.mp3`, … Files from the small zone get a `-small` suffix. Dropped folders are searched recursively for audio files.
+
+## Install
+
+1. Download `MP3Drop.zip` from [Releases](../../releases), unzip it, and move `MP3Drop.app` to `/Applications`.
+2. The app is ad-hoc signed, not notarized. The first time you open it, macOS blocks it. Go to **System Settings → Privacy & Security** and click **Open Anyway**, or run:
+
+   ```bash
+   xattr -dr com.apple.quarantine /Applications/MP3Drop.app
+   ```
+
+3. Optional: turn on *Launch at login* in the menu.
+
+Requires macOS 13 or later on Apple Silicon (arm64).
+
+## Usage
+
+| Action | Result |
+| --- | --- |
+| Drop files/folders on the **top half** of the field | MP3 with the high preset |
+| Drop on the **bottom half** | MP3 with the small preset (`-small.mp3`) |
+| Drop on the **menu bar icon** (hold ⌥ for small) | same, without the desktop field |
+| Drop on the app icon in Finder / *Open With* (hold ⌥ for small) | same |
+| Drag the field | move it |
+| Double-click the field | file picker |
+| After conversion: drag from the field | drag the MP3(s) anywhere, e.g. a browser upload |
+| After conversion: click the field | reveal in Finder |
+| Right-click the field or click the menu bar icon | settings |
+
+Presets: 320 kbps CBR · VBR V0 · V2 · V5 · 128 kbps CBR · V6 · 96 kbps CBR · V7 · 64 kbps mono · Fit under 1/2/4/8 MB or a custom size. Fit-to-size switches to mono below 64 kbps.
+
+### Command line
+
+The binary also works headless:
+
+```bash
+/Applications/MP3Drop.app/Contents/MacOS/MP3Drop --convert v0 in.wav out.mp3
+```
+
+Preset ids: `cbr320 v0 v2 v5 cbr128 v6 cbr96 v7 mono64 fit<MB>` (e.g. `fit2.5`).
+
+## Build from source
+
+You only need the Xcode Command Line Tools (`xcode-select --install`). No Xcode project, no package manager, nothing installed globally.
+
+```bash
+./build.sh            # → build/MP3Drop.app
+```
+
+`build.sh` runs `scripts/build-lame.sh`, which downloads LAME 3.100, verifies its SHA-256, and builds a static `libmp3lame.a` into `vendor/` (git-ignored). It then compiles the Swift sources with `swiftc` and ad-hoc signs the bundle. Decoding uses macOS's own AudioToolbox (`ExtAudioFile`), and encoding uses LAME (`-q 2`, with a Xing/LAME header so VBR durations are correct).
+
+```
+Sources/
+  main.swift         entry point + CLI mode
+  AppDelegate.swift  menu bar icon, menu, wiring
+  DropField.swift    desktop-level window + drop/drag view
+  Converter.swift    parallel job queue, output naming
+  Encoder.swift      ExtAudioFile → LAME
+  Presets.swift      presets, fit-to-size math, en/de strings
+  Settings.swift     UserDefaults
+```
+
+## License
+
+MP3Drop is released under the [MIT License](LICENSE). It statically links [LAME](https://lame.sourceforge.io) (LGPL). See [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
