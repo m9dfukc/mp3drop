@@ -314,11 +314,11 @@ final class DropFieldView: NSView, NSDraggingSource {
                 NSColor.separatorColor.setFill()
                 NSRect(x: 16, y: bounds.midY - 0.5, width: w - 32, height: 1).fill()
             }
-            let hi = hover == .high, lo = hover == .small, up: CGFloat = temp ? 14 : 0
-            text(L.t("HIGH", "HOCH"), y: 74 + up, size: 11, weight: .bold, color: hi ? .labelColor : .secondaryLabelColor)
-            text(Settings.highPreset.short, y: 61 + up, size: 10, color: hi ? .labelColor : .secondaryLabelColor)
-            text(L.t("SMALL", "KLEIN"), y: 37, size: 11, weight: .bold, color: lo ? .labelColor : .secondaryLabelColor)
-            text(Settings.smallPreset.short, y: 24, size: 10, color: lo ? .labelColor : .secondaryLabelColor)
+            let hi = hover == .high, lo = hover == .small
+            text(L.t("HIGH", "HOCH"), y: 90, size: 11, weight: .bold, color: hi ? .labelColor : .secondaryLabelColor)
+            text(Settings.highPreset.short, y: 77, size: 10, color: hi ? .labelColor : .secondaryLabelColor)
+            text(L.t("SMALL", "KLEIN"), y: 35, size: 11, weight: .bold, color: lo ? .labelColor : .secondaryLabelColor)
+            text(Settings.smallPreset.short, y: 22, size: 10, color: lo ? .labelColor : .secondaryLabelColor)
             return
         }
 
