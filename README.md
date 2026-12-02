@@ -2,11 +2,12 @@
 
 A tiny macOS app that turns WAV, AIFF, FLAC, ALAC/M4A, CAF (and MP3) into MP3s. You drop files onto a small field that sits on your desktop, and you get MP3s back.
 
-- **Desktop drop field.** The field sits above your desktop icons and below all windows, on every Space. You can drag it anywhere.
+- **Desktop drop field.** The field sits above your desktop icons and below all windows, on every Space. You can drag it anywhere; it remembers the nearest corner, so it stays e.g. top left when you plug in a different monitor.
 - **Two quality zones.** While you drag files over the field it splits into two halves: **top = high quality** (default VBR V0, ~245 kbps) and **bottom = small** (default VBR V6, ~115 kbps), which suits forums with upload limits.
 - **Fit under X MB.** This preset picks the highest bitrate that keeps the file under 1, 2, 4 or 8 MB, or a size you enter.
-- **Drag the result straight out.** When conversion finishes, the field shows the MP3 for about 45 seconds (longer while your mouse is over it). You can drag it into a browser upload field, or click it to reveal the file in Finder. After that the field fades back to idle; the menu keeps a link to the last result.
-- **Menu bar icon.** It holds the few settings, and you can also drop files onto it (⌥ while dropping = small preset).
+- **Drag the result straight out.** When conversion finishes, the field shows the MP3 for 5 minutes (1, 5, 15 or 60 minutes, set in the menu; longer while your mouse is over it). You can drag it into a browser upload field, or click it to reveal the file in Finder. After that the field fades back to idle; the menu keeps a link to the last result.
+- **Temporary MP3s.** Hold ⇧ while dropping and the MP3 moves to the Trash after a while (10 minutes, 1 hour, 1 day or 7 days, set in the menu). The original is never touched, and an MP3 you move, rename or change is kept. You can also mark or unmark the last result with a right-click.
+- **Menu bar icon.** It holds the few settings, and you can also drop files onto it (⌥ while dropping = small preset, ⇧ = temporary).
 - **Self-contained and tiny.** The app is about 0.8 MB. LAME is statically linked, so there are no runtime dependencies and nothing to install.
 
 Output goes to **Downloads** by default. You can switch to Desktop, next to the original, or any folder you choose. Existing files are never overwritten: `song.mp3`, `song 2.mp3`, … Files from the small zone get a `-small` suffix. Dropped folders are searched recursively for audio files.
@@ -32,10 +33,13 @@ Requires macOS 13 or later on Apple Silicon (arm64).
 | Drop on the **bottom half** | MP3 with the small preset (`-small.mp3`) |
 | Drop on the **menu bar icon** (hold ⌥ for small) | same, without the desktop field |
 | Drop on the app icon in Finder / *Open With* (hold ⌥ for small) | same |
+| Hold ⇧ while dropping on the field or menu bar icon | the MP3 goes to the Trash later |
 | Drag the field | move it |
 | Double-click the field | file picker |
-| After conversion (~45 s): drag from the field | drag the MP3(s) anywhere, e.g. a browser upload |
+| After conversion (5 min): drag from the field | drag the MP3(s) anywhere, e.g. a browser upload |
 | After conversion: click the field | reveal in Finder |
+| After conversion: click the × (shown on hover) | clear the field, keep the MP3 |
+| ⇧-click the × | clear the field and move the MP3 to the Trash |
 | Right-click the field or click the menu bar icon | settings |
 
 Presets: 320 kbps CBR · VBR V0 · V2 · V5 · 128 kbps CBR · V6 · 96 kbps CBR · V7 · 64 kbps mono · Fit under 1/2/4/8 MB or a custom size. Fit-to-size switches to mono below 64 kbps.
@@ -67,6 +71,8 @@ Sources/
   DropField.swift    desktop-level window + drop/drag view
   Converter.swift    parallel job queue, output naming
   Encoder.swift      ExtAudioFile → LAME
+  AutoDelete.swift   temporary MP3s → Trash
+  Placement.swift    field position relative to the nearest screen corner
   Presets.swift      presets, fit-to-size math, en/de strings
   Settings.swift     UserDefaults
 ```

@@ -14,19 +14,25 @@ func render(_ px: Int) -> Data {
     let inset = s * 100 / 1024
     let body = NSRect(x: inset, y: inset, width: s - 2 * inset, height: s - 2 * inset)
     let path = NSBezierPath(roundedRect: body, xRadius: s * 185 / 1024, yRadius: s * 185 / 1024)
-    NSGradient(colors: [NSColor(srgbRed: 0.98, green: 0.36, blue: 0.29, alpha: 1),
-                        NSColor(srgbRed: 0.55, green: 0.19, blue: 0.85, alpha: 1)])!.draw(in: path, angle: -60)
-    let config = NSImage.SymbolConfiguration(pointSize: s * 0.36, weight: .semibold)
-        .applying(NSImage.SymbolConfiguration(paletteColors: [.white]))
-    if let wave = NSImage(systemSymbolName: "waveform", accessibilityDescription: nil)?.withSymbolConfiguration(config) {
-        let w = wave.size
-        wave.draw(in: NSRect(x: (s - w.width) / 2, y: s * 0.47, width: w.width, height: w.height))
+    let light = NSColor(srgbRed: 0.95, green: 0.95, blue: 0.94, alpha: 1)
+    let ink = NSColor(srgbRed: 0.10, green: 0.10, blue: 0.11, alpha: 1)
+    let dim = NSColor(srgbRed: 0.10, green: 0.10, blue: 0.11, alpha: 0.42)
+    light.setFill()
+    path.fill()
+    // A waveform cut along the field's two zones: long bars on top (high), short ones below (small).
+    let up: [CGFloat] = [130, 250, 330, 200, 270], down: [CGFloat] = [72, 120, 156, 96, 128]
+    let u = s / 1024, barWidth: CGFloat = 76, pitch: CGFloat = 120, gap: CGFloat = 36, cut: CGFloat = 424
+    let firstX = 512 - (pitch * CGFloat(up.count - 1) + barWidth) / 2
+    func bar(_ x: CGFloat, _ y: CGFloat, _ h: CGFloat, _ color: NSColor) {
+        color.setFill()
+        let r = NSRect(x: x * u, y: y * u, width: barWidth * u, height: h * u)
+        NSBezierPath(roundedRect: r, xRadius: barWidth * u / 2, yRadius: barWidth * u / 2).fill()
     }
-    let style = NSMutableParagraphStyle(); style.alignment = .center
-    let text = NSAttributedString(string: "MP3", attributes: [
-        .font: NSFont.systemFont(ofSize: s * 0.17, weight: .heavy),
-        .foregroundColor: NSColor.white.withAlphaComponent(0.95), .paragraphStyle: style, .kern: s * 0.01])
-    text.draw(in: NSRect(x: 0, y: s * 0.22, width: s, height: s * 0.22))
+    for i in up.indices {
+        let x = firstX + CGFloat(i) * pitch
+        bar(x, cut + gap / 2, up[i], ink)
+        bar(x, cut - gap / 2 - down[i], down[i], dim)
+    }
     NSGraphicsContext.restoreGraphicsState()
     return rep.representation(using: .png, properties: [:])!
 }

@@ -9,6 +9,7 @@ final class Converter {
     }
 
     var onUpdate: ((Status) -> Void)?
+    var onTemporaryOutput: ((URL) -> Void)?   // before the final .finished
 
     private let queue: OperationQueue = {
         let q = OperationQueue()
@@ -27,7 +28,7 @@ final class Converter {
 
     var isBusy: Bool { completed < total }
 
-    func convert(_ urls: [URL], zone: Zone) {
+    func convert(_ urls: [URL], zone: Zone, temporary: Bool = false) {
         let files = Converter.collectAudioFiles(urls)
         guard !files.isEmpty else {
             onUpdate?(.finished(outputs: [], errors: [L.t("No audio files found.", "Keine Audiodateien gefunden.")]))
@@ -58,18 +59,20 @@ final class Converter {
                         }
                     }
                 }
-                DispatchQueue.main.async { self?.finish(id: id, input: input, output: output, result: result) }
+                DispatchQueue.main.async { self?.finish(id: id, input: input, output: output, temporary: temporary, result: result) }
             }
         }
         if total == 0 { onUpdate?(.finished(outputs: [], errors: errors)) } else { emit() }
     }
 
-    private func finish(id: Int, input: URL, output: URL, result: Result<Void, Error>) {
+    private func finish(id: Int, input: URL, output: URL, temporary: Bool, result: Result<Void, Error>) {
         running[id] = nil
         reserved.remove(output.path)
         completed += 1
         switch result {
-        case .success: outputs.append(output)
+        case .success:
+            outputs.append(output)
+            if temporary { onTemporaryOutput?(output) }
         case .failure(let e): errors.append("\(input.lastPathComponent): \(e.localizedDescription)")
         }
         if isBusy { emit() } else { onUpdate?(.finished(outputs: outputs, errors: errors)) }
